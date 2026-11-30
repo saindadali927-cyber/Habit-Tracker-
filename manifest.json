@@ -1,0 +1,18 @@
+{
+  "name": "Habit Tracker Pro",
+  "short_name": "Habits",
+  "description": "Track daily habits, streaks and progress.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f5f6fb",
+  "theme_color": "#5b5bd6",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
