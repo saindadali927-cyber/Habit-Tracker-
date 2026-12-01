@@ -1,4 +1,4 @@
-const CACHE = "habit-tracker-pro-v3";
+const CACHE = "habit-tracker-pro-v4";
 
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
