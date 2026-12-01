@@ -1,5 +1,5 @@
+const CACHE = "habit-tracker-pro-v3";
 
-const CACHE = "habit-tracker-pro-v2";
 const ASSETS = ["./", "./index.html", "./manifest.json", "./icon.svg"];
 
 self.addEventListener("install", (e) => {
