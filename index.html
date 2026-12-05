@@ -8,8 +8,27 @@
 <section><div class="panel"><div class="addrow"><input class="input" id="newHabit" maxlength="70" placeholder="Write a new habit..."><button class="btn primary" id="add">＋ Add</button></div></div><h2 class="title">🔥 Your Habits</h2><div class="habits" id="habits"></div></section></div>
 <section class="progress"><div style="font-size:34px">📈</div><div><b>Your Progress</b><p>Keep going, you're building a better you!</p></div></section><div class="quote">“Small steps every day lead to big changes.”</div>
 </main><script>
-const durations=[3,7,20,30,60,90],key=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},dateAdd=(s,n)=>{let d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},diff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
-let habits=[];try{habits=JSON.parse(localStorage.getItem("habits")||"[]").map((h,i)=>({id:String(h.id||i),name:h.name||h.title||"Habit",emoji:h.emoji||h.icon||"✨",completedDates:h.completedDates||h.dates||h.history||{}}))}catch{}
+const durations=[3,7,10,15,20,30,45,60,75,80,90,120],key=()=>{let d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},dateAdd=(s,n)=>{let d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")},diff=(a,b)=>Math.round((new Date(b+"T12:00:00")-new Date(a+"T12:00:00"))/86400000);
+const HABIT_ICONS={"prayer":"🙏","drink water":"💧","water":"💧","sleep early":"😴","exercise":"🏃","study":"📚","quran":"📖","walk":"🚶","cold shower":"🚿","meditation":"🧘","reading":"📚","workout":"💪"};
+function habitIcon(name,oldIcon){return HABIT_ICONS[String(name||"").trim().toLowerCase()]||oldIcon||"🌟"}
+let habits=[];
+try{
+ const saved=JSON.parse(localStorage.getItem("habits")||"[]");
+ const unique=new Map();
+ (Array.isArray(saved)?saved:[]).forEach((h,i)=>{
+  const name=String(h.name||h.title||"Habit").trim()||"Habit";
+  const key=name.toLowerCase();
+  const dates=h.completedDates||h.dates||h.history||{};
+  if(unique.has(key)){
+   const existing=unique.get(key);
+   if(dates&&typeof dates==="object"&&!Array.isArray(dates))Object.assign(existing.completedDates,dates);
+  }else{
+   unique.set(key,{id:String(h.id||("h"+i)),name,emoji:habitIcon(name,h.emoji||h.icon),completedDates:dates&&typeof dates==="object"&&!Array.isArray(dates)?{...dates}:{}});
+  }
+ });
+ habits=[...unique.values()];
+ localStorage.setItem("habits",JSON.stringify(habits));
+}catch{habits=[]}
 let ch={duration:3,start:null,completed:0,active:false,finished:false,broken:false};try{ch={...ch,...JSON.parse(localStorage.getItem("ht_challenge_v1")||"{}")}}catch{}let selected=ch.duration||3,theme=localStorage.getItem("ht_theme")||"dark";
 function save(){localStorage.setItem("habits",JSON.stringify(habits));renderHabits();renderChallenge()}
 function sync(){if(!ch.active||!ch.start)return;let elapsed=Math.max(0,diff(ch.start,key()));ch.completed=Math.min(ch.duration,elapsed);if(elapsed>=ch.duration){ch.completed=ch.duration;ch.active=false;ch.finished=true}localStorage.setItem("ht_challenge_v1",JSON.stringify(ch))}
@@ -17,6 +36,6 @@ function renderChallenge(){sync();document.getElementById("doneDays").textConten
 function streak(h){let n=0,d=new Date();for(let i=0;i<366;i++){let k=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");if(h.completedDates[k])n++;else if(i===0){d.setDate(d.getDate()-1);continue}else break;d.setDate(d.getDate()-1)}return n}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
 function renderHabits(){let el=document.getElementById("habits");if(!habits.length){el.innerHTML='<div class="empty">No habits yet. Add your first habit above.</div>';return}el.innerHTML=habits.map(h=>{let yes=!!h.completedDates[key()];return `<article class="habit ${yes?"done":""}"><div class="emoji">${esc(h.emoji)}</div><h3>${esc(h.name).toUpperCase()}</h3><div class="count">${yes?1:0}<small> / 1 today</small></div><button class="check" data-check="${esc(h.id)}">${yes?"✓":"□"}</button><div class="streak">🔥 ${streak(h)} day streak</div></article>`}).join("");document.querySelectorAll("[data-check]").forEach(b=>b.onclick=()=>{let h=habits.find(x=>x.id===b.dataset.check);if(!h)return;h.completedDates=h.completedDates||{};if(h.completedDates[key()])delete h.completedDates[key()];else h.completedDates[key()]=true;save()})}
-function addHabit(){let input=document.getElementById("newHabit"),name=input.value.trim();if(!name)return;if(habits.some(h=>h.name.toLowerCase()===name.toLowerCase())){alert("This habit already exists.");return}habits.push({id:"h"+Date.now(),name,emoji:"✨",completedDates:{}});input.value="";save()}
+function addHabit(){let input=document.getElementById("newHabit"),name=input.value.trim();if(!name)return;if(habits.some(h=>h.name.toLowerCase()===name.toLowerCase())){alert("This habit already exists.");return}habits.push({id:"h"+Date.now(),name,emoji:habitIcon(name,"🌟"),completedDates:{}});input.value="";save()}
 document.getElementById("add").onclick=addHabit;document.getElementById("newHabit").onkeydown=e=>{if(e.key==="Enter")addHabit()};document.getElementById("start").onclick=()=>{ch={duration:selected,start:key(),completed:0,active:true,finished:false,broken:false};localStorage.setItem("ht_challenge_v1",JSON.stringify(ch));renderChallenge()};document.getElementById("theme").onclick=()=>{theme=theme==="dark"?"light":"dark";localStorage.setItem("ht_theme",theme);document.body.classList.toggle("light",theme==="light");document.getElementById("theme").textContent=theme==="dark"?"☀ Theme":"☾ Theme"};document.body.classList.toggle("light",theme==="light");document.getElementById("theme").textContent=theme==="dark"?"☀ Theme":"☾ Theme";renderHabits();renderChallenge();
 </script></body></html>
